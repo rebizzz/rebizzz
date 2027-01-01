@@ -29,11 +29,19 @@ jobs:
             dist/snake.svg?palette=github-dark&color_snake=#cba6f7&color_dots=#1e1e2e,#45475a,#89b4fa,#cba6f7,#fab387
 
       - name: generate stats.svg
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p dist
-          node .github/scripts/gen-stats.mjs > dist/stats.svg
+          if node .github/scripts/gen-stats.mjs > dist/stats.svg.new 2> stats.err; then
+            mv dist/stats.svg.new dist/stats.svg
+            cat stats.err
+          else
+            echo "::warning::stats generation failed, keeping previous card"
+            cat stats.err || true
+            curl -fsSL https://raw.githubusercontent.com/rebizzz/rebizzz/output/stats.svg -o dist/stats.svg || true
+          fi
 
       - name: push to output branch
         uses: crazy-max/ghaction-github-pages@v4

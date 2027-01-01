@@ -1,33 +1,54 @@
 #!/usr/bin/env node
 // Generates a catppuccin-mocha stats card (dist/stats.svg) straight from the
 // GitHub API. No vercel, no third-party services — declarative or it didn't happen.
+//
+// Uses node:https (not fetch) so it runs on any node version the runners ship.
+
+import { request } from "node:https";
 
 const OWNER = process.env.GITHUB_REPOSITORY_OWNER || "rebizzz";
 
-const fetchJson = async (path, authed) => {
-  const headers = {
-    "User-Agent": "rebizzz-profile-stats",
-    Accept: "application/vnd.github+json",
-  };
-  if (authed && process.env.GH_TOKEN) headers.Authorization = `Bearer ${process.env.GH_TOKEN}`;
-  const res = await fetch(`https://api.github.com${path}`, { headers });
-  if (!res.ok) {
-    const body = await res.text().catch(() => "");
-    throw new Error(`GET ${path} → ${res.status} ${res.statusText} ${body.slice(0, 200)}`);
-  }
-  return res.json();
-};
+const get = (path, authed) =>
+  new Promise((resolve, reject) => {
+    const headers = {
+      "User-Agent": "rebizzz-profile-stats",
+      Accept: "application/vnd.github+json",
+    };
+    if (authed && process.env.GH_TOKEN) headers.Authorization = `Bearer ${process.env.GH_TOKEN}`;
+
+    const req = request(`https://api.github.com${path}`, { headers }, (res) => {
+      let body = "";
+      res.setEncoding("utf8");
+      res.on("data", (chunk) => (body += chunk));
+      res.on("end", () => {
+        if (res.statusCode >= 200 && res.statusCode < 300) {
+          try {
+            resolve(JSON.parse(body));
+          } catch (err) {
+            reject(new Error(`bad JSON from ${path}: ${err.message}`));
+          }
+        } else {
+          reject(new Error(`GET ${path} → ${res.statusCode} ${body.slice(0, 200)}`));
+        }
+      });
+    });
+    req.setTimeout(20000, () => req.destroy(new Error(`timeout on ${path}`)));
+    req.on("error", reject);
+    req.end();
+  });
 
 // the workflow token is scoped to contents:write and may refuse user-endpoint
 // reads; fall back to unauthenticated (we only make a handful of calls)
 const gh = async (path) => {
   try {
-    return await fetchJson(path, true);
+    return await get(path, true);
   } catch (err) {
     console.error(`authed request failed: ${err.message}; retrying unauthenticated`);
-    return fetchJson(path, false);
+    return get(path, false);
   }
 };
+
+console.error(`node ${process.version} · owner ${OWNER}`);
 
 const user = await gh(`/users/${OWNER}`);
 
@@ -51,7 +72,6 @@ const C = {
   bg: "#1e1e2e",
   card: "#181825",
   border: "#313244",
-  text: "#cdd6f4",
   subtext: "#a6adc8",
   mauve: "#cba6f7",
   blue: "#89b4fa",
@@ -87,13 +107,8 @@ const cellSvg = cells
   .join("");
 
 const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
-  <defs>
-    <style>
-      .mono { font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace; }
-    </style>
-  </defs>
   <rect x="1" y="1" width="${W - 2}" height="${H - 2}" rx="10" fill="${C.bg}" stroke="${C.border}"/>
-  <text x="30" y="38" class="mono" font-size="15" font-weight="700" fill="${C.mauve}">&#10148; ${esc(OWNER)} · stats</text>
+  <text x="30" y="38" font-family="'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace" font-size="15" font-weight="700" fill="${C.mauve}">&#10148; ${esc(OWNER)} · stats</text>
   <circle cx="${W - 38}" cy="33" r="5" fill="${C.mauve}"/>
   <circle cx="${W - 54}" cy="33" r="5" fill="${C.blue}"/>
   <circle cx="${W - 70}" cy="33" r="5" fill="${C.peach}"/>
