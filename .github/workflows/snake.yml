@@ -36,11 +36,25 @@ jobs:
           mkdir -p dist
           if node .github/scripts/gen-stats.mjs > dist/stats.svg.new 2> stats.err; then
             mv dist/stats.svg.new dist/stats.svg
-            cat stats.err
+            rm -f stats.err
+            echo "generated fresh stats card"
           else
-            echo "::warning::stats generation failed, keeping previous card"
-            cat stats.err || true
-            curl -fsSL https://raw.githubusercontent.com/rebizzz/rebizzz/output/stats.svg -o dist/stats.svg || true
+            echo "::warning::stats generation failed — see DIAGNOSTICS.txt on the output branch"
+            {
+              echo "=== node version ==="
+              node --version 2>&1
+              echo "=== stats.err ==="
+              cat stats.err 2>/dev/null
+              echo "=== unauthenticated api probe ==="
+              curl -sS -o /dev/null -w "HTTP %{http_code}\n" https://api.github.com/users/rebizzz 2>&1
+            } > dist/DIAGNOSTICS.txt 2>&1
+            # keep the previous card straight from the output branch (no CDN lag)
+            curl -fsSL -H "Authorization: Bearer $GH_TOKEN" \
+              "https://api.github.com/repos/$GITHUB_REPOSITORY/contents/stats.svg?ref=output" \
+              | python3 -c "import sys,json,base64; sys.stdout.buffer.write(base64.b64decode(json.load(sys.stdin)['content']))" \
+              > dist/stats.svg.new 2>/dev/null \
+              && mv dist/stats.svg.new dist/stats.svg \
+              || { echo "no previous stats card available"; rm -f dist/stats.svg.new; }
           fi
 
       - name: push to output branch
