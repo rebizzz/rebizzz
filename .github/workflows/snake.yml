@@ -1,4 +1,4 @@
-name: generate snake
+name: generate snake + stats
 
 on:
   schedule:
@@ -18,12 +18,22 @@ jobs:
   generate:
     runs-on: ubuntu-latest
     steps:
+      - name: checkout
+        uses: actions/checkout@v4
+
       - name: generate snake.svg
         uses: Platane/snk@v3
         with:
           github_user_name: ${{ github.repository_owner }}
           outputs: |
             dist/snake.svg?palette=github-dark&color_snake=#cba6f7&color_dots=#1e1e2e,#45475a,#89b4fa,#cba6f7,#fab387
+
+      - name: generate stats.svg
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p dist
+          node .github/scripts/gen-stats.mjs > dist/stats.svg
 
       - name: push to output branch
         uses: crazy-max/ghaction-github-pages@v4
