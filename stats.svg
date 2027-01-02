@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="495" height="195" viewBox="0 0 495 195">
+  <rect x="1" y="1" width="493" height="193" rx="10" fill="#1e1e2e" stroke="#313244"/>
+  <text x="30" y="38" font-family="'JetBrains Mono', 'Fira Code', 'Cascadia Code', monospace" font-size="15" font-weight="700" fill="#cba6f7">&#10148; rebizzz · stats</text>
+  <circle cx="457" cy="33" r="5" fill="#cba6f7"/>
+  <circle cx="441" cy="33" r="5" fill="#89b4fa"/>
+  <circle cx="425" cy="33" r="5" fill="#fab387"/>
+  
+    <rect x="30" y="62" width="202.5" height="52" rx="8" fill="#181825" stroke="#313244"/>
+    <text x="46" y="86" font-family="'JetBrains Mono', 'Fira Code', monospace" font-size="12" fill="#a6adc8">public repos</text>
+    <text x="46" y="105" font-family="'JetBrains Mono', 'Fira Code', monospace" font-size="18" font-weight="700" fill="#89b4fa">22</text>
+    <rect x="262.5" y="62" width="202.5" height="52" rx="8" fill="#181825" stroke="#313244"/>
+    <text x="278.5" y="86" font-family="'JetBrains Mono', 'Fira Code', monospace" font-size="12" fill="#a6adc8">stars earned</text>
+    <text x="278.5" y="105" font-family="'JetBrains Mono', 'Fira Code', monospace" font-size="18" font-weight="700" fill="#fab387">10</text>
+    <rect x="30" y="128" width="202.5" height="52" rx="8" fill="#181825" stroke="#313244"/>
+    <text x="46" y="152" font-family="'JetBrains Mono', 'Fira Code', monospace" font-size="12" fill="#a6adc8">forks earned</text>
+    <text x="46" y="171" font-family="'JetBrains Mono', 'Fira Code', monospace" font-size="18" font-weight="700" fill="#f5c2e7">1</text>
+    <rect x="262.5" y="128" width="202.5" height="52" rx="8" fill="#181825" stroke="#313244"/>
+    <text x="278.5" y="152" font-family="'JetBrains Mono', 'Fira Code', monospace" font-size="12" fill="#a6adc8">followers</text>
+    <text x="278.5" y="171" font-family="'JetBrains Mono', 'Fira Code', monospace" font-size="18" font-weight="700" fill="#cba6f7">6</text>
+</svg>
